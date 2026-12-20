@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emma的喜人奇妙夜·追更站</title>
+<style>
+  :root {
+    --bg: #1a1218; --bg-soft: #241a22; --card: #2b1f28; --card-hover: #34262f;
+    --line: rgba(255,200,120,0.14); --gold: #f5c04e; --gold-soft: #ffe08a;
+    --red: #e8434a; --ink: #f7efe4; --ink-muted: #b9a9a0; --ink-dim: #8a7a72;
+    --green: #4ecb8d; --blue: #6bb8ff; --purple: #c58bff; --pink: #ff7eb6;
+    --radius: 16px; --maxw: 1180px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* 导航 */
+  .nav { position: sticky; top: 0; z-index: 50; background: rgba(26,18,24,0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .nav-inner { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; height: 60px; display: flex; align-items: center; gap: 18px; }
+  .logo { font-weight: 800; font-size: 17px; color: var(--ink); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 12px var(--red); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+  .nav-links { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { color: var(--ink-muted); font-size: 14px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; transition: all .2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); background: rgba(245,192,78,0.1); text-decoration: none; }
+  .refresh-btn { background: linear-gradient(135deg, var(--gold), #d9a12e); color: #2a1a05; border: none; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; transition: transform .15s, box-shadow .2s; }
+  .refresh-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245,192,78,0.3); }
+  .refresh-btn:active { transform: scale(0.97); }
+  .refresh-btn[disabled] { opacity: 0.6; cursor: wait; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; background: radial-gradient(ellipse 60% 50% at 20% 10%, rgba(232,67,74,0.22), transparent 70%), radial-gradient(ellipse 50% 40% at 85% 90%, rgba(245,192,78,0.16), transparent 70%), linear-gradient(180deg, #2a1a22 0%, #1a1218 100%); padding: 56px 20px 48px; }
+  .hero-inner { max-width: var(--maxw); margin: 0 auto; }
+  .hero-kicker { display: inline-flex; align-items: center; gap: 8px; background: rgba(232,67,74,0.14); color: var(--gold-soft); border: 1px solid rgba(232,67,74,0.4); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 18px; }
+  .hero-kicker .live { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.4s infinite; }
+  .hero h1 { font-size: clamp(34px, 6vw, 60px); font-weight: 900; letter-spacing: -0.5px; line-height: 1.15; background: linear-gradient(135deg, #fff 0%, var(--gold-soft) 60%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 14px; }
+  .hero .sub { color: var(--ink-muted); font-size: clamp(15px, 2vw, 17px); max-width: 640px; }
+  .hero .sub b { color: var(--ink); }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+  .hero-poster { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(245,192,78,0.35); box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 6px rgba(245,192,78,0.06); transform: rotate(1.2deg); transition: transform .4s ease, box-shadow .4s ease; }
+  .hero-poster:hover { transform: rotate(0deg) translateY(-4px) scale(1.01); box-shadow: 0 36px 90px rgba(0,0,0,0.6), 0 0 40px rgba(245,192,78,0.18), 0 0 0 6px rgba(245,192,78,0.08); }
+  .hero-poster img { display: block; width: 100%; height: auto; }
+  .hero-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 30%); pointer-events: none; }
+  .hero-poster .credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 14px; font-size: 11px; color: rgba(255,255,255,0.85); background: linear-gradient(0deg, rgba(0,0,0,0.65), transparent); text-align: right; }
+  .hero-poster .ribbon { position: absolute; top: 14px; left: 14px; background: linear-gradient(135deg, var(--gold), #d9a12e); color: #2a1a05; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; letter-spacing: .5px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+  .countdown-wrap { margin-top: 30px; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; background: rgba(0,0,0,0.28); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 26px; }
+  .countdown-label { color: var(--ink-muted); font-size: 14px; }
+  .countdown-label b { display: block; color: var(--ink); font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .countdown { display: flex; gap: 10px; }
+  .cd-box { background: linear-gradient(180deg, #3a2833, #2b1f28); border: 1px solid var(--line); border-radius: 12px; padding: 10px 0; min-width: 68px; text-align: center; }
+  .cd-num { display: block; font-size: 30px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cd-unit { font-size: 12px; color: var(--ink-dim); margin-top: 2px; display: block; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; transition: transform .2s, border-color .2s; }
+  .stat:hover { transform: translateY(-2px); border-color: rgba(245,192,78,0.3); }
+  .stat .v { font-size: 26px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+  .stat .v small { font-size: 13px; color: var(--ink-muted); font-weight: 500; margin-left: 2px; }
+  .stat .k { font-size: 13px; color: var(--ink-dim); margin-top: 4px; }
+
+  /* 通用区块 */
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .sec-head h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
+  .sec-head h2 span { color: var(--gold); }
+  .sec-head p { color: var(--ink-muted); font-size: 14px; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; transition: transform .2s, border-color .2s, background .2s; }
+  .card:hover { transform: translateY(-2px); border-color: rgba(245,192,78,0.28); background: var(--card-hover); }
+  .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .card p { color: var(--ink-muted); font-size: 14px; }
+  .card .meta { color: var(--ink-dim); font-size: 13px; margin-top: 10px; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(245,192,78,0.12); color: var(--gold-soft); border: 1px solid rgba(245,192,78,0.25); margin-right: 6px; margin-bottom: 6px; }
+  .tag.red { background: rgba(232,67,74,0.12); color: #ff8a8f; border-color: rgba(232,67,74,0.3); }
+  .tag.green { background: rgba(78,203,141,0.12); color: var(--green); border-color: rgba(78,203,141,0.3); }
+  .tag.blue { background: rgba(107,184,255,0.12); color: var(--blue); border-color: rgba(107,184,255,0.3); }
+  .tag.purple { background: rgba(197,139,255,0.12); color: var(--purple); border-color: rgba(197,139,255,0.3); }
+  .tag.pink { background: rgba(255,126,182,0.12); color: var(--pink); border-color: rgba(255,126,182,0.3); }
+  .tag.dim { background: rgba(255,255,255,0.05); color: var(--ink-dim); border-color: rgba(255,255,255,0.08); }
+
+  /* 播出日历 */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; text-align: center; min-height: 120px; transition: border-color .2s, background .2s; }
+  .day.today { border-color: var(--gold); background: linear-gradient(180deg, rgba(245,192,78,0.12), var(--card)); box-shadow: 0 0 0 1px rgba(245,192,78,0.3); }
+  .day .dname { font-size: 13px; color: var(--ink-muted); font-weight: 600; margin-bottom: 10px; }
+  .day.today .dname { color: var(--gold); }
+  .day .item { font-size: 12px; color: var(--ink); background: rgba(255,255,255,0.05); border-radius: 8px; padding: 6px 4px; margin-top: 6px; line-height: 1.4; }
+  .day .item b { display: block; font-size: 12px; }
+  .day .item small { color: var(--ink-dim); font-size: 11px; }
+  .day .item.main { background: rgba(232,67,74,0.18); border: 1px solid rgba(232,67,74,0.35); }
+  .day .item.deriv { background: rgba(107,184,255,0.1); border: 1px solid rgba(107,184,255,0.22); }
+  .day .item.none { color: var(--ink-dim); background: transparent; }
+
+  /* 赛程 */
+  .progress-track { position: relative; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; margin: 28px 0 36px; }
+  .progress-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; transition: width .8s ease; }
+  .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stage { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; position: relative; }
+  .stage.done { opacity: 0.75; }
+  .stage.now { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245,192,78,0.3); background: linear-gradient(180deg, rgba(245,192,78,0.1), var(--card)); }
+  .stage .sname { font-weight: 700; font-size: 15px; }
+  .stage .seps { font-size: 12px; color: var(--gold); margin-top: 2px; }
+  .stage .sdesc { font-size: 13px; color: var(--ink-muted); margin-top: 10px; line-height: 1.55; }
+  .stage .sstat { position: absolute; top: 14px; right: 14px; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .sstat.done { background: rgba(255,255,255,0.06); color: var(--ink-dim); }
+  .sstat.now { background: var(--gold); color: #2a1a05; font-weight: 700; }
+  .sstat.todo { background: rgba(255,255,255,0.06); color: var(--ink-dim); }
+
+  .ep-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .ep-tab { background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--ink-muted); padding: 8px 16px; border-radius: 999px; font-size: 14px; cursor: pointer; transition: all .2s; }
+  .ep-tab:hover { color: var(--ink); border-color: rgba(245,192,78,0.3); }
+  .ep-tab.active { background: var(--gold); color: #2a1a05; border-color: var(--gold); font-weight: 700; }
+  .ep-tab.upcoming { border-style: dashed; }
+  .ep-panel { display: none; }
+  .ep-panel.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .works-table { width: 100%; border-collapse: collapse; }
+  .works-table th { text-align: left; font-size: 12px; color: var(--ink-dim); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .works-table td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; vertical-align: middle; }
+  .works-table tr:last-child td { border-bottom: none; }
+  .works-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .works-table .rank { font-weight: 800; color: var(--gold); font-size: 16px; width: 44px; }
+  .works-table .title { font-weight: 700; }
+  .works-table .team { color: var(--ink-muted); }
+  .works-table .votes { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .works-table .note { color: var(--ink-dim); font-size: 13px; }
+  .vote-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+  .vote-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; }
+  .ep-summary { color: var(--ink-muted); font-size: 15px; margin-bottom: 18px; padding: 14px 18px; background: rgba(245,192,78,0.06); border-left: 3px solid var(--gold); border-radius: 8px; }
+
+  /* 喜人图鉴 */
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter { background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--ink-muted); padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; transition: all .2s; }
+  .filter:hover { color: var(--ink); }
+  .filter.active { background: var(--gold); color: #2a1a05; border-color: var(--gold); font-weight: 700; }
+  .team-card { position: relative; }
+  .team-card .status { position: absolute; top: 14px; right: 14px; font-size: 11px; padding: 2px 9px; border-radius: 999px; }
+  .status.in { background: rgba(78,203,141,0.15); color: var(--green); }
+  .status.back { background: rgba(197,139,255,0.15); color: var(--purple); }
+  .status.out { background: rgba(255,255,255,0.06); color: var(--ink-dim); }
+  .team-card h3 { padding-right: 70px; }
+  .team-card .members { color: var(--ink); font-size: 14px; margin-bottom: 8px; }
+  .team-card .work { font-size: 13px; color: var(--ink-muted); }
+  .team-card .votes { font-weight: 800; color: var(--gold); font-size: 20px; margin-top: 8px; }
+  .team-card.out { opacity: 0.6; }
+
+  /* 衍生内容 */
+  .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .sub-tab { background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--ink-muted); padding: 6px 14px; filter: none; border-radius: 999px; font-size: 13px; cursor: pointer; }
+  .sub-tab.active { background: rgba(245,192,78,0.15); color: var(--gold-soft); border-color: rgba(245,192,78,0.4); font-weight: 600; }
+  .sub-panel { display: none; }
+  .sub-panel.active { display: grid; animation: fadeIn .3s ease; }
+  .sub-panel.active.g3 { grid-template-columns: repeat(3, 1fr); }
+  .sub-panel.active.g2 { grid-template-columns: repeat(2, 1fr); }
+
+  /* 周边 */
+  .flagship { background: linear-gradient(135deg, rgba(232,67,74,0.2), rgba(245,192,78,0.12)); border: 1px solid rgba(245,192,78,0.35); border-radius: var(--radius); padding: 26px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .flagship h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .flagship .sub { color: var(--ink-muted); font-size: 14px; }
+  .flagship .family { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .flagship .member { background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); padding: 4px 12px; border-radius: 999px; font-size: 13px; }
+  .sale-cd { text-align: center; }
+  .sale-cd .lbl { font-size: 13px; color: var(--ink-muted); margin-bottom: 8px; }
+  .sale-cd .time { font-size: 32px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .sale-cd .date { font-size: 13px; color: .ink-dim; color: var(--ink-dim); margin-top: 4px; }
+
+  /* 动态时间轴 */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(180deg, var(--gold), rgba(245,192,78,0.1)); }
+  .titem { position: relative; padding: 0 0 26px; }
+  .titem::before { content: ''; position: absolute; left: -26px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--gold); }
+  .titem:first-child::before { background: var(--gold); box-shadow: 0 0 12px rgba(245,192,78,0.6); }
+  .titem .tdate { font-size: 12px; color: var(--ink-dim); }
+  .titem h4 { font-size: 16px; font-weight: 700; margin: 4px 0; }
+  .titem p { color: var(--ink-muted); font-size: 14px; }
+  .titem .src { font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
+
+  /* 荣誉堂 */
+  .season { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+  .season-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .season-head h3 { font-size: 20px; font-weight: 800; }
+  .champion { background: linear-gradient(135deg, rgba(245,192,78,0.18), rgba(232,67,74,0.12)); border: 1px solid rgba(245,192,78,0.35); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .champion .lbl { font-size: 12px; color: var(--gold); font-weight: 700; letter-spacing: 1px; }
+  .champion .name { font-size: 22px; font-weight: 900; margin: 4px 0; }
+  .champion .mem { font-size: 13px; color: var(--ink-muted); }
+  .season dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px 16px; font-size: 14px; }
+  .season dt { color: var(--ink-dim); }
+  .season dd { color: var(--ink); }
+  .season ul { list-style: none; }
+  .season li { font-size: 14px; color: var(--ink-muted); padding: 3px 0; }
+  .season li::before { content: '·'; color: var(--gold); margin-right: 6px; }
+
+  /* 页脚 */
+  footer { border-top: 1px solid var(--line); padding: 36px 20px 48px; color: var(--ink-dim); font-size: 13px; }
+  footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 24px; }
+  footer a { color: var(--ink-muted); }
+  footer .disclaimer { max-width: 640px; line-height: 1.7; }
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 20px); background: #3a2833; border: 1px solid rgba(245,192,78,0.4); color: var(--ink); padding: 12px 22px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .3s; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 响应式 */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    .hero-poster { transform: none; max-width: 520px; margin: 0 auto; }
+    .hero-poster:hover { transform: translateY(-3px); }
+    .g3, .g4 { grid-template-columns: repeat(2, 1fr); }
+    .stages { grid-template-columns: repeat(2, 1fr); }
+    .week { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .day { min-height: 100px; padding: 10px 6px; }
+    .day .item { font-size: 11px; padding: 4px 2px; }
+    .sub-panel.active.g3 { grid-template-columns: repeat(2, 1fr); }
+    .flagship { grid-template-columns: 1fr; }
+    .sale-cd { text-align: left; }
+  }
+  @media (max-width: 600px) {
+    .countdown-wrap { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .g2, .g3, .g4 { grid-template-columns: 1fr; }
+    .stages { grid-template-columns: 1fr; }
+    .week { grid-template-columns: repeat(2, 1fr); }
+    .day { min-height: auto; text-align: left; padding: 12px; }
+    .works-table th:nth-child(4), .works-table td:nth-child(4) { display: none; }
+    .sub-panel.active.g3, .sub-panel.active.g2 { grid-template-columns: 1fr; }
+    footer .wrap { grid-template-columns: 1fr; }
+    .season dl { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><span class="dot"></span>Emma的喜人奇妙夜·追更站</div>
+    <div class="nav-links" id="navLinks">
+      <a href="#home">首页</a>
+      <a href="#schedule">播出日历</a>
+      <a href="#race">赛程赛果</a>
+      <a href="#teams">喜人图鉴</a>
+      <a href="#derivatives">衍生内容</a>
+      <a href="#merch">周边</a>
+      <a href="#news">最新动态</a>
+      <a href="#hall">往季荣誉</a>
+    </nav>
+  </div>
+</nav>
+
+<header class="hero" id="home">
+  <div class="hero-inner">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-kicker"><span class="live"></span><span id="kicker">正在加载…</span></div>
+        <h1>只要大声笑，<br>烦恼都丢掉。</h1>
+        <p class="sub" id="heroSub"></p>
+      </div>
+      <figure class="hero-poster">
+        <span class="ribbon">官方海报</span>
+        <img src="assets/poster.jpg" alt="《喜人奇妙夜3》官方宣传海报：马东、李诞、胡先煦、王安宇、宋佳五位观众不代表，12月11日腾讯视频首播" width="1000" height="563">
+        <figcaption class="credit">图源：腾讯视频 · 《喜人奇妙夜3》官方宣传海报</figcaption>
+      </figure>
+    </div>
+
+    <div class="countdown-wrap">
+      <div>
+        <div class="countdown-label">距离下一次更新还有<b id="cdTitle">—</b></div>
+      </div>
+      <div class="countdown" id="countdown"></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 播出日历 -->
+  <section id="schedule">
+    <div class="sec-head">
+      <div>
+        <h2>一周<span>追综日历</span></h2>
+        <p>不只是周五周六，一周七天都有内容。官方排播：<b style="color:var(--gold)">100 天不断更</b>。</p>
+      </div>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="grid g3" id="weeklyShows" style="margin-top:20px"></div>
+    <div class="card" style="margin-top:20px">
+      <h3>会员权益</h3>
+      <div id="membership"></div>
+    </div>
+  </section>
+
+  <!-- 赛程 -->
+  <section id="race">
+    <div class="sec-head">
+      <div>
+        <h2>赛程<span>赛果</span></h2>
+        <p>按赛段追踪每期作品、票数与去留。总票池 11400（109 位现场观众 + 5 位观众代表，每人 100 票）。</p>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="stages" id="stages"></div>
+    <div style="margin-top:36px">
+      <div class="ep-tabs" id="epTabs"></div>
+      <div id="epPanels"></div>
+    </div>
+  </section>
+
+  <!-- 喜人图鉴 -->
+  <section id="teams">
+    <div class="sec-head">
+      <div>
+        <h2>喜人<span>图鉴</span></h2>
+        <p>第三季 20 组小队，以及第二赛段的两两成团。</p>
+      </div>
+    </div>
+    <div class="filters" id="teamFilters"></div>
+    <div class="grid g4" id="teamGrid"></div>
+    <div style="margin-top:44px">
+      <h3 style="font-size:22px;margin-bottom:8px">第二赛段 · 八大小团</h3>
+      <p style="color:var(--ink-muted);font-size:14px;margin-bottom:18px">16 支晋级小队两两合并，每团创作两个作品，总分前 4 永久保留。</p>
+      <div class="grid g2" id="groupGrid"></div>
+    </div>
+    <div class="card" style="margin-top:28px">
+      <h3>后援团</h3>
+      <p id="supportDesc"></p>
+      <div id="supportMembers" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- 衍生内容 -->
+  <section id="derivatives">
+    <div class="sec-head">
+      <div>
+        <h2>衍生<span>内容</span></h2>
+        <p>从综艺舞台走向影视剧、晚会——喜人的“团建”版图。</p>
+      </div>
+    </div>
+    <div class="sub-tabs" id="derivTabs"></div>
+    <div id="derivPanels"></div>
+  </section>
+
+  <!-- 周边 -->
+  <section id="merch">
+    <div class="sec-head">
+      <div>
+        <h2>周边<span>发布</span></h2>
+        <p>官方 IP「喜宝家族」与品牌联名。</p>
+      </div>
+    </div>
+    <div class="flagship">
+      <div>
+        <span class="tag red" id="flagStatus"></span>
+        <h3 id="flagTitle"></h3>
+        <p class="sub" id="flagDesc"></p>
+        <p class="sub" style="margin-top:6px">关注：<b style="color:var(--ink)" id="flagFollow"></b></p>
+        <div class="family" id="flagFamily"></div>
+      </div>
+      <div class="sale-cd">
+        <div class="lbl">距发售</div>
+        <div class="time" id="saleCd">—</div>
+        <div class="date" id="saleDate"></div>
+      </div>
+      <div class="grid g3" id="merchItems" style="grid-column:1/-1"></div>
+    </div>
+    <h3 style="font-size:18px;margin:28px 0 12px">品牌联名（往季）</h3>
+    <div class="grid g3" id="collabs"></div>
+  </section>
+
+  <!-- 最新动态 -->
+  <section id="news">
+    <div class="sec-head">
+      <div>
+        <h2>最新<span>动态</span></h2>
+        <p>按时间倒序。标「官方」的来自节目官博/公众号，其余整理自公开报道。</p>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr;gap:28px">
+      <div class="timeline" id="timeline"></div>
+      <div>
+        <h3 style="font-size:18px;margin-bottom:14px">即将到来</h3>
+        <div class="grid" id="upcoming" style="grid-template-columns:1fr"></div>
+        <h3 style="font-size:18px;margin:28px 0 14px">更新日志</h3>
+        <div class="grid" id="changelog" style="grid-template-columns:1fr"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 线下活动 & 互动 -->
+  <section id="offline">
+    <div class="sec-head">
+      <div>
+        <h2>线下活动<span>与互动</span></h2>
+        <p>录制观众招募、巡演、线上话题活动。</p>
+      </div>
+    </div>
+    <div class="grid g2" id="offlineGrid"></div>
+    <h3 style="font-size:18px;margin:28px 0 12px">线上互动</h3>
+    <div class="grid g3" id="onlineGrid"></div>
+  </section>
+
+  <!-- 往季荣誉 -->
+  <section id="hall">
+    <div class="sec-head">
+      <div>
+        <h2>往季<span>荣誉堂</span></h2>
+        <p>新老观众对照用：前两季谁拿了冠军、哪些作品出圈。</p>
+      </div>
+    </div>
+    <div id="hallGrid"></div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="disclaimer">
+      <p id="footerDisclaimer"></p>
+      <p style="margin-top:10px">信息整理自节目官方微博、东七门公众号、百度百科及公开媒体报道。若涉及侵权请联系删除。</p>
+      <p style="margin-top:10px">参考来源：<span id="sources"></span></p>
+    </div>
+    <div>
+      <p>数据最后更新：<b id="lastUpdated" style="color:var(--ink)"></b></p>
+      <p style="margin-top:8px"><button class="refresh-btn" id="refreshBtn2">刷新数据</button></p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
