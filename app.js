@@ -43,14 +43,19 @@
   }
 
   function renderMerch () {
-    const m = get().merchandise; const f = m.flagship;
-    $('#flagStatus').textContent = f.status;
+    const m = get().merchandise; const f = m.flagship; const age = window.XR.dataAge();
+    const salePassed = f.saleStart && new Date(f.saleStart).getTime() <= Date.now();
+    const saleStale = salePassed && age.stale && age.date && age.date < window.XR.parseYMD(f.saleStart.slice(0, 10));
+    $('#flagStatus').textContent = saleStale ? f.status + '（状态截至 ' + age.last + '）' : f.status;
     $('#flagTitle').textContent = f.title;
     $('#flagDesc').textContent = f.desc;
     $('#flagFollow').textContent = f.follow;
     $('#flagFamily').innerHTML = f.family.map(n => '<span class="member">' + esc(n) + '</span>').join('');
-    $('#merchItems').innerHTML = m.items.map(i =>
-      '<div class="card"><span class="tag red">' + esc(i.status) + '</span><h3>' + esc(i.title) + '</h3><p>' + esc(i.note) + '</p><div class="meta">来源：' + esc(i.source) + '</div></div>').join('');
+    $('#merchItems').innerHTML = (m.items && m.items.length)
+      ? m.items.map(i => '<div class="card"><span class="tag red">' + esc(i.status) + '</span><h3>' + esc(i.title) + '</h3><p>' + esc(i.note) + '</p><div class="meta">来源：' + esc(i.source) + '</div></div>').join('')
+      : '<p style="color:var(--ink-dim);font-size:14px">暂无官方发布的在售周边。</p>';
+    const mn = $('#merchNote');
+    if (mn) mn.textContent = m.note || '';
     $('#collabs').innerHTML = m.collabs.map(c =>
       '<div class="card"><span class="tag">' + esc(c.season) + '</span><h3>' + esc(c.brand) + '</h3><p>' + esc(c.note) + '</p></div>').join('');
   }
@@ -61,7 +66,17 @@
     const t = new Date(f.saleStart).getTime(); const diff = t - Date.now();
     const d = new Date(t);
     $('#saleDate').textContent = fmtDate(d) + ' ' + weekday(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 开售';
-    if (diff <= 0) { $('#saleCd').textContent = '已开售'; return; }
+    if (diff <= 0) {
+      const age = window.XR.dataAge();
+      const staleAfter = age.stale && age.date && age.date < new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if (staleAfter) {
+        $('#saleCd').textContent = '已到开售时间';
+        $('#saleDate').textContent = fmtDate(d) + ' ' + weekday(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 开售 · 数据停在 ' + age.last + '，实际是否开售请以官方为准';
+      } else {
+        $('#saleCd').textContent = '已开售';
+      }
+      return;
+    }
     const days = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), mn = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
     $('#saleCd').textContent = days + '天 ' + h + '时 ' + mn + '分 ' + s + '秒';
   }
@@ -71,14 +86,17 @@
     $('#timeline').innerHTML = DATA.news.map(n =>
       '<div class="titem"><div class="tdate">' + esc(n.date) + ' <span class="tag" style="margin-left:6px">' + esc(n.tag) + '</span></div><h4>' + esc(n.title) + '</h4><p>' + esc(n.desc) + '</p><div class="src">来源：' + esc(n.source) + '</div></div>').join('');
     const now = Date.now();
+    const age = window.XR.dataAge();
     const ups = (DATA.upcoming || []).map(u => ({ u, t: new Date(u.date).getTime() })).filter(x => x.t > now).sort((a, b) => a.t - b.t);
     $('#upcoming').innerHTML = ups.map(x => {
       const d = new Date(x.t);
       const days = Math.ceil((x.t - now) / 864e5);
       return '<div class="card"><span class="tag ' + (x.u.type === '正片' ? 'red' : x.u.type === '周边' ? '' : 'blue') + '">' + esc(x.u.type) + '</span><h3>' + esc(x.u.title) + '</h3><p>' + esc(x.u.desc) + '</p><div class="meta">' + fmtDate(d) + ' ' + weekday(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' · ' + (days <= 0 ? '今天' : days + ' 天后') + '</div></div>';
-    }).join('') || '<p style="color:var(--ink-dim)">暂无</p>';
+    }).join('') || '<p style="color:var(--ink-dim);font-size:13px">' + (age.stale
+      ? '已收录的日程都已结束，而本页数据仍停留在 ' + fmtDateFull(age.last) + '（已 ' + age.days + ' 天未更新），暂无法给出新的「即将到来」安排。请以官方发布为准。'
+      : '暂无') + '</p>';
 
-    // 更新日志（由每周定时任务写入 meta.changelog）
+    // 更新日志（由每周六定时任务写入 meta.changelog）
     const log = (DATA.meta && DATA.meta.changelog) || [];
     const el = $('#changelog');
     if (el) {
@@ -86,7 +104,7 @@
         ? log.slice(0, 5).map(c =>
           '<div class="card" style="padding:14px 16px"><div style="font-size:12px;color:var(--ink-dim)">' + esc(c.date) + '</div><div style="font-weight:700;margin:2px 0 6px">' + esc(c.summary) + '</div>' +
           (c.items && c.items.length ? '<ul style="list-style:none;font-size:13px;color:var(--ink-muted)">' + c.items.map(x => '<li>· ' + esc(x) + '</li>').join('') + '</ul>' : '') + '</div>').join('')
-        : '<p style="color:var(--ink-dim);font-size:13px">首次建站，尚无自动更新记录。每天 13:00 自动同步。</p>';
+        : '<p style="color:var(--ink-dim);font-size:13px">尚无更新记录。每周六 13:00 自动同步。</p>';
     }
   }
 
@@ -128,7 +146,6 @@
       const b = e.target.closest('.sub-tab'); if (!b) return;
       derivTab = b.dataset.t; renderDeriv();
     });
-    $('#refreshBtn2').addEventListener('click', () => window.XR.loadData(false));
     // 导航高亮
     const links = document.querySelectorAll('#navLinks a');
     const secs = Array.from(links).map(a => document.querySelector(a.getAttribute('href')));

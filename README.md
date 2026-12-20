@@ -28,7 +28,9 @@ python3 -m http.server 8765
 
 ## 如何更新内容
 
-页面右上角「刷新数据」按钮会重新拉取 `data.json`，无需重新部署。
+每次打开或刷新页面都会重新拉取 `data.json?t=时间戳`（不缓存），无需任何手动刷新按钮。
+
+数据时效处理：页面用访客打开当天的日期与 `meta.lastUpdated` 对比；若数据已过期，顶部会出现提示条，倒计时/日历/赛程/「即将到来」/开售倒计时也会标注数据截至日期，不会把旧数据当成当天状态展示。
 
 ### 新一期播出后（录赛果）
 
@@ -55,7 +57,7 @@ python3 -m http.server 8765
 
 - `news` 加一条（`tag` 可用：赛果 / 活动 / 周边 / 衍生 / 官宣 / 热度 / 线下）
 - `upcoming` 加一条带 ISO 时间的记录，首页倒计时会自动指向最近的那个
-- 周边 → `merchandise.items`；线下 → `offline`；线上互动 → `onlineActivities`
+- 周边 → `merchandise.items`（**只收录官方旗舰店 / 官方 IP / 节目官方微博发布的周边**，非官方或个人周边不收录）；`merchandise.note` 为收录口径说明；线下 → `offline`；线上互动 → `onlineActivities`
 
 ### 赛段推进
 

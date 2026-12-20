@@ -28,10 +28,14 @@
   .nav-links::-webkit-scrollbar { display: none; }
   .nav-links a { color: var(--ink-muted); font-size: 14px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; transition: all .2s; }
   .nav-links a:hover, .nav-links a.active { color: var(--ink); background: rgba(245,192,78,0.1); text-decoration: none; }
-  .refresh-btn { background: linear-gradient(135deg, var(--gold), #d9a12e); color: #2a1a05; border: none; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; transition: transform .15s, box-shadow .2s; }
-  .refresh-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245,192,78,0.3); }
-  .refresh-btn:active { transform: scale(0.97); }
-  .refresh-btn[disabled] { opacity: 0.6; cursor: wait; }
+  /* 数据时效提示 */
+  .stale-bar { background: linear-gradient(90deg, rgba(232,67,74,0.22), rgba(245,192,78,0.14)); border-bottom: 1px solid rgba(245,192,78,0.35); color: var(--ink); font-size: 13.5px; }
+  .stale-bar .wrap { padding-top: 10px; padding-bottom: 10px; }
+  .stale-bar b { color: var(--gold-soft); }
+  .stale-note { color: var(--ink-dim); font-size: 12.5px; line-height: 1.6; margin-top: 8px; }
+  .cd-stale { color: var(--ink-muted); font-size: 13px; max-width: 300px; }
+  .ep-tab.overdue { border-style: dashed; border-color: rgba(232,67,74,0.55); color: #ffb3b6; }
+  .ep-overdue { background: rgba(232,67,74,0.08); border: 1px solid rgba(232,67,74,0.3); color: var(--ink-muted); font-size: 14px; padding: 14px 18px; border-radius: 8px; }
 
   /* Hero */
   .hero { position: relative; overflow: hidden; background: radial-gradient(ellipse 60% 50% at 20% 10%, rgba(232,67,74,0.22), transparent 70%), radial-gradient(ellipse 50% 40% at 85% 90%, rgba(245,192,78,0.16), transparent 70%), linear-gradient(180deg, #2a1a22 0%, #1a1218 100%); padding: 56px 20px 48px; }
@@ -250,6 +254,10 @@
   </div>
 </nav>
 
+<div class="stale-bar" id="staleBar" hidden>
+  <div class="wrap" id="staleText"></div>
+</div>
+
 <header class="hero" id="home">
   <div class="hero-inner">
     <div class="hero-grid">
@@ -287,6 +295,7 @@
       </div>
     </div>
     <div class="week" id="week"></div>
+    <div class="stale-note" id="weekNote" hidden></div>
     <div class="grid g3" id="weeklyShows" style="margin-top:20px"></div>
     <div class="card" style="margin-top:20px">
       <h3>会员权益</h3>
@@ -302,6 +311,7 @@
         <p>按赛段追踪每期作品、票数与去留。总票池 11400（109 位现场观众 + 5 位观众代表，每人 100 票）。</p>
       </div>
     </div>
+    <div class="stale-note" id="raceNote" hidden style="margin-bottom:14px"></div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="stages" id="stages"></div>
     <div style="margin-top:36px">
@@ -367,6 +377,7 @@
       </div>
       <div class="grid g3" id="merchItems" style="grid-column:1/-1"></div>
     </div>
+    <p class="stale-note" id="merchNote"></p>
     <h3 style="font-size:18px;margin:28px 0 12px">品牌联名（往季）</h3>
     <div class="grid g3" id="collabs"></div>
   </section>
@@ -425,7 +436,7 @@
     </div>
     <div>
       <p>数据最后更新：<b id="lastUpdated" style="color:var(--ink)"></b></p>
-      <p style="margin-top:8px"><button class="refresh-btn" id="refreshBtn2">刷新数据</button></p>
+      <p style="margin-top:8px" id="staleFooter"></p>
     </div>
   </div>
 </footer>
