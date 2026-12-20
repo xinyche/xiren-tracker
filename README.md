@@ -2,6 +2,10 @@
 
 一个追踪《喜人奇妙夜3》最新动态的静态网站，内容与模板分离，更新时只需改 `data.json`。
 
+- 线上地址：https://xiren.iemma.cn/ （GitHub Pages，仓库 `xinyche/xiren-tracker`，`master` 分支根目录直接发布）
+- 更新到线上：改完文件后 `git add -A && git commit -m "..." && git push`，约 30 秒～1 分钟自动生效
+- `CNAME` 文件内容为 `xiren.iemma.cn`；阿里云 DNS 需存在记录：`CNAME xiren → xinyche.github.io`
+
 ## 本地预览
 
 ```bash
@@ -60,7 +64,7 @@ python3 -m http.server 8765
 
 ### 自动更新
 
-已配置定时任务：**每天 13:00** 自动检查最新赛果与动态 → 有变化则更新 `data.json` 并重新发布（链接不变），无变化则不动。
+已配置定时任务：**每天 13:00** 自动检查最新赛果与动态 → 有变化则更新 `data.json` 并 `git push` 到 GitHub Pages（约 1 分钟生效，链接不变），无变化则不动。
 运行记录写入 `meta.changelog`（保留最近 8 条，仅有实质变化时记录），页面「最新动态」区块右侧会显示最近 5 条。
 
 > 任务在本机 WorkBuddy 中执行，需要 MacBook 开机且 WorkBuddy 运行。错过的日子会在下次开机运行时自动补上。
