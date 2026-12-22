@@ -56,29 +56,81 @@
       : '<p style="color:var(--ink-dim);font-size:14px">暂无官方发布的在售周边。</p>';
     const mn = $('#merchNote');
     if (mn) mn.textContent = m.note || '';
+    const gEl = $('#merchGifts');
+    if (gEl) {
+      const gs = m.gifts || [];
+      gEl.hidden = !gs.length;
+      if (gs.length) {
+        $('#merchGiftList').innerHTML = gs.map(g =>
+          '<div class="gift-row"><span class="tag">' + esc(g.threshold) + '</span><span>' + esc(g.gift) + '</span></div>').join('');
+      }
+    }
     $('#collabs').innerHTML = m.collabs.map(c =>
       '<div class="card"><span class="tag">' + esc(c.season) + '</span><h3>' + esc(c.brand) + '</h3><p>' + esc(c.note) + '</p></div>').join('');
   }
 
   function renderSaleCd () {
     const f = get().merchandise.flagship;
+    const lbl = $('#saleCdLbl');
+    const big = $('#saleCd');
+    const sub = $('#saleDate');
+    const fmtAt = d => fmtDate(d) + ' ' + weekday(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const tick = (t) => {
+      const diff = t - Date.now();
+      const days = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), mn = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
+      return days + '天 ' + h + '时 ' + mn + '分 ' + s + '秒';
+    };
     if (!f.saleStart) return;
-    const t = new Date(f.saleStart).getTime(); const diff = t - Date.now();
-    const d = new Date(t);
-    $('#saleDate').textContent = fmtDate(d) + ' ' + weekday(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 开售';
-    if (diff <= 0) {
-      const age = window.XR.dataAge();
-      const staleAfter = age.stale && age.date && age.date < new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      if (staleAfter) {
-        $('#saleCd').textContent = '已到开售时间';
-        $('#saleDate').textContent = fmtDate(d) + ' ' + weekday(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 开售 · 数据停在 ' + age.last + '，实际是否开售请以官方为准';
-      } else {
-        $('#saleCd').textContent = '已开售';
-      }
+
+    const saleT = new Date(f.saleStart).getTime();
+    const age = window.XR.dataAge();
+    const saleDay = new Date(saleT); const saleDay0 = new Date(saleDay.getFullYear(), saleDay.getMonth(), saleDay.getDate());
+
+    // 阶段 1：首轮发售尚未开始
+    if (saleT > Date.now()) {
+      lbl.textContent = '距首轮发售';
+      big.textContent = tick(saleT);
+      sub.textContent = fmtAt(saleDay) + ' 开售 · 售完即止';
       return;
     }
-    const days = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), mn = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
-    $('#saleCd').textContent = days + '天 ' + h + '时 ' + mn + '分 ' + s + '秒';
+
+    // 首轮已开售。若数据日期早于开售日，说明本站还没确认实际开售情况
+    const saleUnconfirmed = age.stale && age.date && age.date < saleDay0;
+    if (saleUnconfirmed) {
+      lbl.textContent = '距发售';
+      big.textContent = '已到开售时间';
+      sub.textContent = fmtAt(saleDay) + ' 开售 · 数据停在 ' + age.last + '，实际是否开售请以官方为准';
+      return;
+    }
+
+    // 阶段 2：预售中 / 预售倒计时
+    if (f.presaleStart) {
+      const psT = new Date(f.presaleStart).getTime();
+      const psEnd = f.presaleEnd ? new Date(f.presaleEnd).getTime() : null;
+      if (psT > Date.now()) {
+        lbl.textContent = '距预售开启';
+        big.textContent = tick(psT);
+        sub.textContent = '首轮已于 ' + fmtAt(saleDay) + ' 开售 · 限时不限量预售 ' + fmtAt(new Date(psT)) + ' 开启';
+        return;
+      }
+      if (psEnd) {
+        if (psEnd > Date.now()) {
+          lbl.textContent = '距预售结束';
+          big.textContent = tick(psEnd);
+          sub.textContent = '限时不限量预售进行中 · ' + fmtDate(new Date(psEnd)) + ' 23:59 结束';
+          return;
+        }
+        lbl.textContent = '预售';
+        big.textContent = '已结束';
+        sub.textContent = '首轮 ' + fmtAt(saleDay) + ' 开售 · 预售已于 ' + fmtDate(new Date(psEnd)) + ' 结束';
+        return;
+      }
+    }
+
+    // 没有预售信息：保持原来的「已开售」
+    lbl.textContent = '发售';
+    big.textContent = '已开售';
+    sub.textContent = fmtAt(saleDay) + ' 开售';
   }
 
   function renderNews () {

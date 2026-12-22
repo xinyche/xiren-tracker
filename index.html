@@ -172,7 +172,10 @@
   .sale-cd { text-align: center; }
   .sale-cd .lbl { font-size: 13px; color: var(--ink-muted); margin-bottom: 8px; }
   .sale-cd .time { font-size: 32px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
-  .sale-cd .date { font-size: 13px; color: .ink-dim; color: var(--ink-dim); margin-top: 4px; }
+  .sale-cd .date { font-size: 13px; color: var(--ink-dim); margin-top: 4px; max-width: 260px; }
+  .gift-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; color: var(--ink); }
+  .gift-row:last-child { border-bottom: none; }
+  .gift-row .tag { flex: none; margin: 0; min-width: 72px; text-align: center; }
 
   /* 动态时间轴 */
   .timeline { position: relative; padding-left: 28px; }
@@ -371,11 +374,15 @@
         <div class="family" id="flagFamily"></div>
       </div>
       <div class="sale-cd">
-        <div class="lbl">距发售</div>
+        <div class="lbl" id="saleCdLbl">距发售</div>
         <div class="time" id="saleCd">—</div>
         <div class="date" id="saleDate"></div>
       </div>
       <div class="grid g3" id="merchItems" style="grid-column:1/-1"></div>
+    </div>
+    <div class="card" id="merchGifts" hidden style="margin-top:16px">
+      <h3>买赠活动</h3>
+      <div id="merchGiftList"></div>
     </div>
     <p class="stale-note" id="merchNote"></p>
     <h3 style="font-size:18px;margin:28px 0 12px">品牌联名（往季）</h3>
